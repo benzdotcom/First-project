@@ -1,0 +1,278 @@
+(function (global) {
+  'use strict';
+
+  var ESDRG = (global.ESDRG = global.ESDRG || {});
+
+  function formatNumber(n) {
+    var num = Number(n) || 0;
+    return Number.isInteger(num) ? String(num) : String(Math.round(num * 100) / 100);
+  }
+
+  function formatTopicLine(entry) {
+    var feeder = (entry.projectFeeder || '').trim();
+    var activities = Array.isArray(entry.activities) ? entry.activities.filter(Boolean).join(', ') : '';
+    if (feeder && activities) {
+      return feeder + ' - ' + activities;
+    }
+    return feeder || activities || '';
+  }
+
+  function formatUnitLabel(val, unit) {
+    var num = Number(val) || 0;
+    if (unit === 'meters') {
+      return formatNumber(num) + ' m';
+    }
+    return formatNumber(num) + (num === 1 ? ' span' : ' spans');
+  }
+
+  function formatReportSubtitle(entry) {
+    var unit = entry && entry.unitDepartment ? String(entry.unitDepartment).trim() : '';
+    return unit || 'Distribution Construction Progress Report';
+  }
+
+  function formatOutageMode(entry) {
+    return entry.ptwMode === 'shutdown' ? 'Shutdown / PTW' : 'Non-Shutdown';
+  }
+
+  function formatPtwReferenceOnly(entry) {
+    var ref = (entry.ptwRef || '').trim();
+    if (ref) return ref;
+    return entry.ptwMode === 'shutdown' ? 'Ref Pending' : 'N/A';
+  }
+
+  function formatEquipmentSpec(type, size, status) {
+    var parts = [];
+    var t = String(type || '').trim();
+    var s = String(size || '').trim();
+    var st = String(status || '').trim();
+    if (t) parts.push('Type: ' + t);
+    if (s) parts.push('Size: ' + s);
+    if (st) parts.push(st);
+    return parts.length > 0 ? parts.join(' | ') : 'N/A';
+  }
+
+  function getQuantityRows(entry) {
+    return [
+      {
+        item: 'Poles Installed',
+        qty: Number(entry.polesInstalled) || 0,
+        qtyText: formatNumber(entry.polesInstalled),
+        unit: 'nos.',
+        spec: 'Pole Size: ' + (entry.poleSize || 'N/A')
+      },
+      {
+        item: 'ABC Cable Strung',
+        qty: Number(entry.abcStrung) || 0,
+        qtyText: formatNumber(entry.abcStrung),
+        unit: entry.abcUnit === 'meters' ? 'meters' : 'spans',
+        spec: 'Aerial Bundled Cable'
+      },
+      {
+        item: 'AAC Cable Dismantled',
+        qty: Number(entry.aacDismantled) || 0,
+        qtyText: formatNumber(entry.aacDismantled),
+        unit: entry.aacUnit === 'meters' ? 'meters' : 'spans',
+        spec: 'Bare Conductor Dismantling'
+      },
+      {
+        item: 'Cable Jointing (STJ)',
+        qty: Number(entry.stjCount) || 0,
+        qtyText: formatNumber(entry.stjCount),
+        unit: 'nos.',
+        spec: 'Straight-Through Joint'
+      },
+      {
+        item: 'Cable Jointing (TJ)',
+        qty: Number(entry.tjCount) || 0,
+        qtyText: formatNumber(entry.tjCount),
+        unit: 'nos.',
+        spec: 'Termination Joint'
+      },
+      {
+        item: 'Transformer',
+        qty: Number(entry.transformerCount) || 0,
+        qtyText: formatNumber(entry.transformerCount),
+        unit: 'units',
+        spec: formatEquipmentSpec(entry.transformerType, entry.transformerSize, entry.transformerStatus)
+      },
+      {
+        item: 'RMU (Ring Main Unit)',
+        qty: Number(entry.rmuCount) || 0,
+        qtyText: formatNumber(entry.rmuCount),
+        unit: 'units',
+        spec: formatEquipmentSpec(entry.rmuType, entry.rmuSize, entry.rmuStatus)
+      },
+      {
+        item: 'Earthing Rod',
+        qty: Number(entry.earthingRodCount) || 0,
+        qtyText: formatNumber(entry.earthingRodCount),
+        unit: 'nos.',
+        spec: (entry.earthingRodSpec || '').trim() || 'Earthing System'
+      }
+    ];
+  }
+
+  function formatDailyOutputLine(entry) {
+    var poles = formatNumber(entry.polesInstalled);
+    var poleSize = entry.poleSize || 'N/A';
+    var abcText = formatUnitLabel(entry.abcStrung, entry.abcUnit);
+    var aacText = formatUnitLabel(entry.aacDismantled, entry.aacUnit);
+    var stj = formatNumber(entry.stjCount);
+    var tj = formatNumber(entry.tjCount);
+    var txCount = Number(entry.transformerCount) || 0;
+    var txSpec = formatEquipmentSpec(entry.transformerType, entry.transformerSize, entry.transformerStatus);
+    var rmuCount = Number(entry.rmuCount) || 0;
+    var rmuSpec = formatEquipmentSpec(entry.rmuType, entry.rmuSize, entry.rmuStatus);
+    var earthingRods = formatNumber(entry.earthingRodCount);
+    var earthingSpec = (entry.earthingRodSpec || '').trim();
+
+    return (
+      'DAILY OUTPUT: Poles Installed: ' + poles + ' nos (' + poleSize + ')' +
+      ' | ABC Strung: ' + abcText +
+      ' | AAC Dismantled: ' + aacText +
+      ' | STJ: ' + stj + ' nos' +
+      ' | TJ: ' + tj + ' nos' +
+      ' | Transformer: ' + formatNumber(txCount) + ' ' + (txCount === 1 ? 'unit' : 'units') + ' (' + txSpec + ')' +
+      ' | RMU: ' + formatNumber(rmuCount) + ' ' + (rmuCount === 1 ? 'unit' : 'units') + ' (' + rmuSpec + ')' +
+      ' | Earthing Rod: ' + earthingRods + ' nos' + (earthingSpec ? ' (' + earthingSpec + ')' : '')
+    );
+  }
+
+  function formatCompletedTestsLine(entry) {
+    if (!entry.completedTests || entry.completedTests.length === 0) {
+      return '';
+    }
+    return 'Completed Tests: ' + entry.completedTests.join(', ');
+  }
+
+  function formatPtwValue(entry) {
+    var ref = (entry.ptwRef || '').trim();
+    if (entry.ptwMode === 'shutdown') {
+      return ref ? ref : 'Shutdown / PTW (Ref Pending)';
+    }
+    return ref ? 'Non-Shutdown (' + ref + ')' : 'Non-Shutdown';
+  }
+
+  function formatOthersMetaLine(entry) {
+    var weather = (entry.weatherStatus && entry.weatherStatus.length > 0)
+      ? entry.weatherStatus.join(', ')
+      : 'Normal / Not Specified';
+    return 'Weather/Status: ' + weather + ' | PTW: ' + formatPtwValue(entry);
+  }
+
+  function computeTotals(entries) {
+    var totals = {
+      daysCount: entries.length,
+      polesInstalled: 0,
+      polesBySize: { '9m': 0, '10m': 0, '12m': 0, 'N/A': 0 },
+      abcSpans: 0,
+      abcMeters: 0,
+      aacSpans: 0,
+      aacMeters: 0,
+      stjCount: 0,
+      tjCount: 0,
+      cableJointing: 0,
+      transformers: 0,
+      rmus: 0,
+      earthingRods: 0
+    };
+
+    entries.forEach(function (e) {
+      var poles = Number(e.polesInstalled) || 0;
+      totals.polesInstalled += poles;
+      var sizeKey = totals.polesBySize.hasOwnProperty(e.poleSize) ? e.poleSize : 'N/A';
+      totals.polesBySize[sizeKey] += poles;
+
+      var abc = Number(e.abcStrung) || 0;
+      if (e.abcUnit === 'meters') totals.abcMeters += abc;
+      else totals.abcSpans += abc;
+
+      var aac = Number(e.aacDismantled) || 0;
+      if (e.aacUnit === 'meters') totals.aacMeters += aac;
+      else totals.aacSpans += aac;
+
+      var stj = Number(e.stjCount) || 0;
+      var tj = Number(e.tjCount) || 0;
+      totals.stjCount += stj;
+      totals.tjCount += tj;
+      totals.cableJointing += stj + tj;
+      totals.transformers += Number(e.transformerCount) || 0;
+      totals.rmus += Number(e.rmuCount) || 0;
+      totals.earthingRods += Number(e.earthingRodCount) || 0;
+    });
+
+    return totals;
+  }
+
+  function formatCombinedCableTotal(spans, meters) {
+    var parts = [];
+    if (spans > 0) parts.push(formatNumber(spans) + ' sp');
+    if (meters > 0) parts.push(formatNumber(meters) + ' m');
+    if (parts.length === 0) return '0';
+    return parts.join(' + ');
+  }
+
+  function buildReportFilename(entries, extension) {
+    var first = entries[0];
+    var feederSlug = (first && first.projectFeeder ? first.projectFeeder : 'Site_Progress')
+      .replace(/[^a-zA-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 32) || 'Site_Progress';
+    var datePart = first && first.date ? first.date : ESDRG.storage.getTodayIso();
+    return 'Site_Daily_Report_' + feederSlug + '_' + datePart + '.' + extension;
+  }
+
+  function buildPlainTextSummary(entries) {
+    var totals = computeTotals(entries);
+    var lines = ['SITE DAILY REPORT SUMMARY'];
+    lines.push('Entries: ' + entries.length + (entries.length === 1 ? ' day' : ' days'));
+    lines.push('----------------------------------------');
+
+    entries.forEach(function (entry, idx) {
+      var dateStr = ESDRG.storage.formatDateDDMMYYYY(entry.date) || '-';
+      lines.push('Day ' + (idx + 1) + ' (' + dateStr + ') — ' + (formatTopicLine(entry) || 'Site Progress'));
+      lines.push(formatDailyOutputLine(entry));
+      if (entry.findings && entry.findings.trim()) {
+        lines.push('Details: ' + entry.findings.trim());
+      }
+      var tests = formatCompletedTestsLine(entry);
+      if (tests) lines.push(tests);
+      lines.push(formatOthersMetaLine(entry));
+      lines.push('');
+    });
+
+    if (entries.length > 1) {
+      lines.push('CUMULATIVE TOTALS:');
+      lines.push(
+        'Poles: ' + formatNumber(totals.polesInstalled) + ' nos | ' +
+        'ABC Strung: ' + formatCombinedCableTotal(totals.abcSpans, totals.abcMeters) + ' | ' +
+        'AAC Dismantled: ' + formatCombinedCableTotal(totals.aacSpans, totals.aacMeters) + ' | ' +
+        'STJ: ' + formatNumber(totals.stjCount) + ' nos | ' +
+        'TJ: ' + formatNumber(totals.tjCount) + ' nos | ' +
+        'Transformer: ' + formatNumber(totals.transformers) + ' units | ' +
+        'RMU: ' + formatNumber(totals.rmus) + ' units | ' +
+        'Earthing Rod: ' + formatNumber(totals.earthingRods) + ' nos'
+      );
+    }
+
+    return lines.join('\n');
+  }
+
+  ESDRG.format = {
+    formatNumber: formatNumber,
+    formatTopicLine: formatTopicLine,
+    formatUnitLabel: formatUnitLabel,
+    formatReportSubtitle: formatReportSubtitle,
+    formatOutageMode: formatOutageMode,
+    formatPtwReferenceOnly: formatPtwReferenceOnly,
+    getQuantityRows: getQuantityRows,
+    formatDailyOutputLine: formatDailyOutputLine,
+    formatCompletedTestsLine: formatCompletedTestsLine,
+    formatPtwValue: formatPtwValue,
+    formatOthersMetaLine: formatOthersMetaLine,
+    computeTotals: computeTotals,
+    formatCombinedCableTotal: formatCombinedCableTotal,
+    buildReportFilename: buildReportFilename,
+    buildPlainTextSummary: buildPlainTextSummary
+  };
+})(window);

@@ -1,0 +1,17 @@
+{
+  "name": "Site Daily Report Generator",
+  "short_name": "Site Report",
+  "description": "Mobile-first daily construction progress report generator for electrical distribution field technicians. Developed by Penzi Panguot.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F1F5F9",
+  "theme_color": "#0B4A8B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230F2942'/%3E%3Cpath d='M108 26L52 106h40l-8 60 56-80h-40l8-60z' fill='%23F59E0B'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
