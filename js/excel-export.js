@@ -316,16 +316,15 @@
     // ------------------------------------------------------------------
     r = addSectionBar(sheet, r, '4. Description & Testing Details');
 
+    var hasTests = (entry.completedTests && entry.completedTests.length > 0) || Boolean((entry.testRemarks || '').trim());
     var narrativeRows = [
       { label: 'Objective / Goal / Purpose', text: (entry.objective || '').trim() || '-', minH: 42 },
       { label: 'Site Findings / Work Details /\nTest Results', text: (entry.findings || '').trim() || '-', minH: 64 },
       {
         label: 'Completed Electrical Tests',
-        text: (entry.completedTests && entry.completedTests.length > 0)
-          ? entry.completedTests.map(function (t) { return '[X] ' + t; }).join('    ')
-          : 'None recorded',
+        text: fmt.formatCompletedTestsText(entry),
         minH: 24,
-        highlightGreen: entry.completedTests && entry.completedTests.length > 0
+        highlightGreen: hasTests
       }
     ];
 

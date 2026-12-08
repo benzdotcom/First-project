@@ -583,6 +583,7 @@
               '<div class="form-field">' +
                 '<span class="field-label">Completed Electrical Tests</span>' +
                 '<div class="checkbox-grid">' + testChecks + '</div>' +
+                '<textarea id="testRemarks_' + eid + '" data-field="testRemarks" rows="2" style="min-height:70px;margin-top:6px;" placeholder="Write other electrical tests or test readings (e.g., Pressure / Hi-Pot Test, IR > 1000 MOhm, Earth = 1.8 Ohm, Voltage Check)...">' + escapeHtml(entry.testRemarks || '') + '</textarea>' +
               '</div>' +
 
               '<div class="form-field">' +
@@ -596,7 +597,7 @@
           /* SECTION 5: SITE PHOTO ATTACHMENTS */
           '<section class="form-section">' +
             '<div class="section-header">' +
-              '<h3 class="section-title"><span class="section-num">5</span> Site Photo Attachments (Optional)</h3>' +
+              '<h3 class="section-title"><span class="section-num">5</span> Site Photo Attachments</h3>' +
               '<span class="section-hint">Auto-compressed for PDF Appendix</span>' +
             '</div>' +
             '<div data-photo-area="' + eid + '">' +
@@ -759,10 +760,17 @@
         );
       }).join('');
 
-      var testsHtml = (entry.completedTests && entry.completedTests.length > 0)
-        ? '<div class="sdr-chip-row">' + entry.completedTests.map(function (t) {
-            return '<span class="sdr-chip">&#10003; ' + escapeHtml(t) + '</span>';
-          }).join('') + '</div>'
+      var hasTestChecks = entry.completedTests && entry.completedTests.length > 0;
+      var testRemarksText = (entry.testRemarks || '').trim();
+      var testsHtml = (hasTestChecks || testRemarksText)
+        ? (hasTestChecks
+            ? '<div class="sdr-chip-row">' + entry.completedTests.map(function (t) {
+                return '<span class="sdr-chip">&#10003; ' + escapeHtml(t) + '</span>';
+              }).join('') + '</div>'
+            : '') +
+          (testRemarksText
+            ? '<div class="sdr-pre" style="' + (hasTestChecks ? 'margin-top:6px;' : '') + '">' + escapeHtml(testRemarksText) + '</div>'
+            : '')
         : '<div class="sdr-pre sdr-muted">None recorded</div>';
 
       var weatherHtml = (entry.weatherStatus && entry.weatherStatus.length > 0)

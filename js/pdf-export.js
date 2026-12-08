@@ -281,9 +281,8 @@
   function drawNarrativeAndTesting(doc, entry, y) {
     var objectiveText = (entry.objective || '').trim() || '-';
     var findingsText = (entry.findings || '').trim() || '-';
-    var testsText = (entry.completedTests && entry.completedTests.length > 0)
-      ? entry.completedTests.map(function (t) { return '[X] ' + t; }).join('    ')
-      : 'None recorded';
+    var hasTests = (entry.completedTests && entry.completedTests.length > 0) || Boolean((entry.testRemarks || '').trim());
+    var testsText = ESDRG.format.formatCompletedTestsText(entry);
 
     y = drawSectionHeader(doc, y, '4. Description & Testing Details');
 
@@ -314,9 +313,9 @@
           {
             content: testsText,
             styles: {
-              fontStyle: (entry.completedTests && entry.completedTests.length > 0) ? 'bold' : 'italic',
-              textColor: (entry.completedTests && entry.completedTests.length > 0) ? COLOR_GREEN_DARK : COLOR_MUTED,
-              fillColor: (entry.completedTests && entry.completedTests.length > 0) ? COLOR_SOFT_GREEN : [255, 255, 255]
+              fontStyle: hasTests ? 'bold' : 'italic',
+              textColor: hasTests ? COLOR_GREEN_DARK : COLOR_MUTED,
+              fillColor: hasTests ? COLOR_SOFT_GREEN : [255, 255, 255]
             }
           }
         ]

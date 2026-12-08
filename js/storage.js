@@ -165,6 +165,7 @@
       objective: '',
       findings: '',
       completedTests: [],
+      testRemarks: '',
       weatherStatus: [],
       othersRemarks: '',
 
@@ -221,6 +222,7 @@
     merged.earthingRodSpec = String(merged.earthingRodSpec || '');
     merged.activities = Array.isArray(merged.activities) ? merged.activities : [];
     merged.completedTests = Array.isArray(merged.completedTests) ? merged.completedTests : [];
+    merged.testRemarks = String(merged.testRemarks || '');
     merged.weatherStatus = Array.isArray(merged.weatherStatus) ? merged.weatherStatus : [];
     merged.photos = Array.isArray(merged.photos) ? merged.photos.slice(0, CONSTANTS.MAX_PHOTOS) : [];
     return merged;

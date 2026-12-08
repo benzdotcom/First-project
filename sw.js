@@ -1,4 +1,4 @@
-const CACHE_NAME = 'esdrg-offline-v10';
+const CACHE_NAME = 'esdrg-offline-v13';
 const ASSETS = [
   './',
   './index.html',

@@ -238,11 +238,31 @@
     );
   }
 
+  function formatCompletedTestsText(entry) {
+    var parts = [];
+    if (entry.completedTests && entry.completedTests.length > 0) {
+      parts.push(entry.completedTests.map(function (t) { return '[X] ' + t; }).join('    '));
+    }
+    var notes = String(entry.testRemarks || '').trim();
+    if (notes) {
+      parts.push(notes);
+    }
+    return parts.length > 0 ? parts.join('\n') : 'None recorded';
+  }
+
   function formatCompletedTestsLine(entry) {
-    if (!entry.completedTests || entry.completedTests.length === 0) {
+    var parts = [];
+    if (entry.completedTests && entry.completedTests.length > 0) {
+      parts.push(entry.completedTests.join(', '));
+    }
+    var notes = String(entry.testRemarks || '').trim();
+    if (notes) {
+      parts.push(notes);
+    }
+    if (parts.length === 0) {
       return '';
     }
-    return 'Completed Tests: ' + entry.completedTests.join(', ');
+    return 'Completed Tests: ' + parts.join(' | ');
   }
 
   function formatPtwValue(entry) {
@@ -312,14 +332,30 @@
     return parts.join(' + ');
   }
 
-  function buildReportFilename(entries, extension) {
-    var first = entries[0];
-    var feederSlug = (first && first.projectFeeder ? first.projectFeeder : 'Site_Progress')
+  function slugifyFilenamePart(str, maxLen) {
+    return String(str || '')
       .replace(/[^a-zA-Z0-9]+/g, '_')
       .replace(/^_+|_+$/g, '')
-      .slice(0, 32) || 'Site_Progress';
+      .slice(0, maxLen || 32);
+  }
+
+  function buildReportFilename(entries, extension) {
+    var list = Array.isArray(entries) ? entries : [];
+    var first = list[0];
+    var feederSlug = slugifyFilenamePart(first && first.projectFeeder, 32) || 'Site_Progress';
+    var rawName = '';
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].preparedByName && String(list[i].preparedByName).trim()) {
+        rawName = String(list[i].preparedByName).trim();
+        break;
+      }
+    }
+    var nameSlug = slugifyFilenamePart(rawName, 28);
     var datePart = first && first.date ? first.date : ESDRG.storage.getTodayIso();
-    return 'Site_Daily_Report_' + feederSlug + '_' + datePart + '.' + extension;
+    var parts = ['Site_Daily_Report', feederSlug];
+    if (nameSlug) parts.push(nameSlug);
+    parts.push(datePart);
+    return parts.join('_') + '.' + extension;
   }
 
   function buildPlainTextSummary(entries) {
@@ -372,6 +408,7 @@
     formatManpowerLine: formatManpowerLine,
     getQuantityRows: getQuantityRows,
     formatDailyOutputLine: formatDailyOutputLine,
+    formatCompletedTestsText: formatCompletedTestsText,
     formatCompletedTestsLine: formatCompletedTestsLine,
     formatPtwValue: formatPtwValue,
     formatOthersMetaLine: formatOthersMetaLine,
