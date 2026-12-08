@@ -208,6 +208,20 @@
       );
     }).join('');
 
+    function buildJointVoltagePills(fieldName) {
+      var selected = Array.isArray(entry[fieldName]) ? entry[fieldName] : [];
+      return C.JOINT_VOLTAGES.map(function (volt) {
+        var active = selected.indexOf(volt) !== -1;
+        return (
+          '<button type="button" class="chip-btn chip-status' + (active ? ' active' : '') + '" ' +
+          'data-joint-voltage-field="' + fieldName + '" data-joint-voltage="' + escapeHtml(volt) + '">' + escapeHtml(volt) + '</button>'
+        );
+      }).join('');
+    }
+
+    var stjVoltagePills = buildJointVoltagePills('stjVoltages');
+    var tjVoltagePills = buildJointVoltagePills('tjVoltages');
+
     var activityChips = C.ACTIVITY_PRESETS.map(function (act) {
       var active = entry.activities.indexOf(act.label) !== -1;
       return (
@@ -377,6 +391,11 @@
                   '<input type="number" min="0" step="1" inputmode="numeric" class="stepper-input" data-num-field="stjCount" value="' + entry.stjCount + '" aria-label="Cable Jointing STJ count" />' +
                   '<button type="button" class="stepper-btn stepper-btn-plus" data-step-field="stjCount" data-step-delta="1" aria-label="Increase STJ count">+</button>' +
                 '</div>' +
+                '<div class="chip-group" role="group" aria-label="STJ voltage level">' + stjVoltagePills + '</div>' +
+                '<div class="qty-subfield">' +
+                  '<label for="stjComment_' + eid + '">STJ Details / Comment (Optional)</label>' +
+                  '<input type="text" id="stjComment_' + eid + '" list="jointCommentOptions" data-field="stjComment" value="' + escapeHtml(entry.stjComment || '') + '" placeholder="e.g., 11kV 3C 240mm², 33kV, LV, remarks" />' +
+                '</div>' +
                 '<div class="qty-extra"><span class="qty-extra-label">Straight-Through Joint (STJ)</span></div>' +
               '</div>' +
 
@@ -390,6 +409,11 @@
                   '<button type="button" class="stepper-btn" data-step-field="tjCount" data-step-delta="-1" aria-label="Decrease TJ count">&minus;</button>' +
                   '<input type="number" min="0" step="1" inputmode="numeric" class="stepper-input" data-num-field="tjCount" value="' + entry.tjCount + '" aria-label="Cable Jointing TJ count" />' +
                   '<button type="button" class="stepper-btn stepper-btn-plus" data-step-field="tjCount" data-step-delta="1" aria-label="Increase TJ count">+</button>' +
+                '</div>' +
+                '<div class="chip-group" role="group" aria-label="TJ voltage level">' + tjVoltagePills + '</div>' +
+                '<div class="qty-subfield">' +
+                  '<label for="tjComment_' + eid + '">TJ Details / Comment (Optional)</label>' +
+                  '<input type="text" id="tjComment_' + eid + '" list="jointCommentOptions" data-field="tjComment" value="' + escapeHtml(entry.tjComment || '') + '" placeholder="e.g., 11kV, 33kV, LV, indoor/outdoor, remarks" />' +
                 '</div>' +
                 '<div class="qty-extra"><span class="qty-extra-label">Termination Joint (TJ)</span></div>' +
               '</div>' +
@@ -1187,6 +1211,22 @@
         entry[statusField] = (entry[statusField] === st) ? '' : st;
         scheduleSave(false);
         renderEntries();
+        return;
+      }
+
+      // STJ / TJ Voltage level pills (multi-select)
+      if (btn.dataset.jointVoltage) {
+        var vField = btn.dataset.jointVoltageField;
+        var vVal = btn.dataset.jointVoltage;
+        if (!Array.isArray(entry[vField])) entry[vField] = [];
+        var vIdx = entry[vField].indexOf(vVal);
+        if (vIdx === -1) {
+          entry[vField].push(vVal);
+        } else {
+          entry[vField].splice(vIdx, 1);
+        }
+        btn.classList.toggle('active', vIdx === -1);
+        scheduleSave(false);
         return;
       }
 

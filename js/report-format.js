@@ -51,6 +51,24 @@
     return parts.length > 0 ? parts.join(' | ') : 'N/A';
   }
 
+  function formatJointDetail(voltages, comment) {
+    var details = [];
+    if (Array.isArray(voltages) && voltages.length > 0) {
+      var vText = voltages.map(function (v) { return String(v || '').trim(); }).filter(Boolean).join(', ');
+      if (vText) details.push(vText);
+    }
+    var note = String(comment || '').trim();
+    if (note) {
+      details.push(note);
+    }
+    return details.join(' | ');
+  }
+
+  function formatJointSpec(baseLabel, voltages, comment) {
+    var detail = formatJointDetail(voltages, comment);
+    return detail ? (baseLabel + ' (' + detail + ')') : baseLabel;
+  }
+
   function getQuantityRows(entry) {
     return [
       {
@@ -79,14 +97,14 @@
         qty: Number(entry.stjCount) || 0,
         qtyText: formatNumber(entry.stjCount),
         unit: 'nos.',
-        spec: 'Straight-Through Joint'
+        spec: formatJointSpec('Straight-Through Joint', entry.stjVoltages, entry.stjComment)
       },
       {
         item: 'Cable Jointing (TJ)',
         qty: Number(entry.tjCount) || 0,
         qtyText: formatNumber(entry.tjCount),
         unit: 'nos.',
-        spec: 'Termination Joint'
+        spec: formatJointSpec('Termination Joint', entry.tjVoltages, entry.tjComment)
       },
       {
         item: 'Transformer',
@@ -118,7 +136,9 @@
     var abcText = formatUnitLabel(entry.abcStrung, entry.abcUnit);
     var aacText = formatUnitLabel(entry.aacDismantled, entry.aacUnit);
     var stj = formatNumber(entry.stjCount);
+    var stjDetail = formatJointDetail(entry.stjVoltages, entry.stjComment);
     var tj = formatNumber(entry.tjCount);
+    var tjDetail = formatJointDetail(entry.tjVoltages, entry.tjComment);
     var txCount = Number(entry.transformerCount) || 0;
     var txSpec = formatEquipmentSpec(entry.transformerType, entry.transformerSize, entry.transformerStatus);
     var rmuCount = Number(entry.rmuCount) || 0;
@@ -130,8 +150,8 @@
       'DAILY OUTPUT: Poles Installed: ' + poles + ' nos (' + poleSize + ')' +
       ' | ABC Strung: ' + abcText +
       ' | AAC Dismantled: ' + aacText +
-      ' | STJ: ' + stj + ' nos' +
-      ' | TJ: ' + tj + ' nos' +
+      ' | STJ: ' + stj + ' nos' + (stjDetail ? ' (' + stjDetail + ')' : '') +
+      ' | TJ: ' + tj + ' nos' + (tjDetail ? ' (' + tjDetail + ')' : '') +
       ' | Transformer: ' + formatNumber(txCount) + ' ' + (txCount === 1 ? 'unit' : 'units') + ' (' + txSpec + ')' +
       ' | RMU: ' + formatNumber(rmuCount) + ' ' + (rmuCount === 1 ? 'unit' : 'units') + ' (' + rmuSpec + ')' +
       ' | Earthing Rod: ' + earthingRods + ' nos' + (earthingSpec ? ' (' + earthingSpec + ')' : '')
@@ -265,6 +285,7 @@
     formatReportSubtitle: formatReportSubtitle,
     formatOutageMode: formatOutageMode,
     formatPtwReferenceOnly: formatPtwReferenceOnly,
+    formatJointDetail: formatJointDetail,
     getQuantityRows: getQuantityRows,
     formatDailyOutputLine: formatDailyOutputLine,
     formatCompletedTestsLine: formatCompletedTestsLine,

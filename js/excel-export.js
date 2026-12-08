@@ -251,7 +251,7 @@
       if (fill) {
         for (var col = 1; col <= 4; col++) row.getCell(col).fill = fill;
       }
-      row.height = 21;
+      row.height = Math.max(21, estimateWrappedLines(qr.spec, 32) * 14 + 7);
       applyBorders(sheet, r, r, 1, 4);
       r++;
     });
@@ -582,14 +582,25 @@
     sheet.getRow(summaryStart).height = 24;
     applyBorders(sheet, summaryStart, summaryStart, 1, 4);
 
+    function collectJointSummaryNote(baseLabel, voltField, commentField) {
+      var notes = [];
+      entries.forEach(function (e) {
+        var detail = fmt.formatJointDetail(e[voltField], e[commentField]);
+        if (detail && notes.indexOf(detail) === -1) {
+          notes.push(detail);
+        }
+      });
+      return notes.length > 0 ? (baseLabel + ' (' + notes.join('; ') + ')') : baseLabel;
+    }
+
     var overviewRows = [
       ['Total Poles Installed (nos.)', { formula: 'D' + totalRowNum, result: totals.polesInstalled }, 'By Size: 9m (' + totals.polesBySize['9m'] + '), 10m (' + totals.polesBySize['10m'] + '), 12m (' + totals.polesBySize['12m'] + ')'],
       ['Total ABC Strung (spans)', { formula: 'F' + totalRowNum, result: totals.abcSpans }, 'spans'],
       ['Total ABC Strung (meters)', { formula: 'G' + totalRowNum, result: totals.abcMeters }, 'meters'],
       ['Total AAC Dismantled (spans)', { formula: 'H' + totalRowNum, result: totals.aacSpans }, 'spans'],
       ['Total AAC Dismantled (meters)', { formula: 'I' + totalRowNum, result: totals.aacMeters }, 'meters'],
-      ['Total Cable Jointing — STJ (nos.)', { formula: 'J' + totalRowNum, result: totals.stjCount }, 'Straight-Through Joint'],
-      ['Total Cable Jointing — TJ (nos.)', { formula: 'K' + totalRowNum, result: totals.tjCount }, 'Termination Joint'],
+      ['Total Cable Jointing — STJ (nos.)', { formula: 'J' + totalRowNum, result: totals.stjCount }, collectJointSummaryNote('Straight-Through Joint', 'stjVoltages', 'stjComment')],
+      ['Total Cable Jointing — TJ (nos.)', { formula: 'K' + totalRowNum, result: totals.tjCount }, collectJointSummaryNote('Termination Joint', 'tjVoltages', 'tjComment')],
       ['Total Transformers (units)', { formula: 'L' + totalRowNum, result: totals.transformers }, 'units'],
       ['Total RMUs (units)', { formula: 'M' + totalRowNum, result: totals.rmus }, 'units'],
       ['Total Earthing Rods (nos.)', { formula: 'N' + totalRowNum, result: totals.earthingRods }, 'nos.']

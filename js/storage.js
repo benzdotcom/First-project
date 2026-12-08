@@ -11,6 +11,7 @@
 
   var CONSTANTS = {
     POLE_SIZES: ['9m', '10m', '12m', 'N/A'],
+    JOINT_VOLTAGES: ['11kV', '33kV', 'LV'],
     EQUIPMENT_STATUSES: ['Installed Only', 'Wired & Tested', 'Commissioned'],
     ACTIVITY_PRESETS: [
       { label: 'Pole Erection', objectiveText: 'Excavation, pole erection, plumbing, and backfilling works.' },
@@ -134,7 +135,11 @@
       aacUnit: 'spans', // 'spans' | 'meters'
 
       stjCount: 0,
+      stjVoltages: [],
+      stjComment: '',
       tjCount: 0,
+      tjVoltages: [],
+      tjComment: '',
 
       transformerCount: 0,
       transformerType: '',
@@ -187,6 +192,10 @@
       merged.stjCount = Math.max(0, Number(merged.stjCount) || 0);
       merged.tjCount = Math.max(0, Number(merged.tjCount) || 0);
     }
+    merged.stjVoltages = Array.isArray(merged.stjVoltages) ? merged.stjVoltages : [];
+    merged.stjComment = String(merged.stjComment || '');
+    merged.tjVoltages = Array.isArray(merged.tjVoltages) ? merged.tjVoltages : [];
+    merged.tjComment = String(merged.tjComment || '');
     merged.transformerCount = Math.max(0, Number(merged.transformerCount) || 0);
     merged.transformerType = String(merged.transformerType || '');
     merged.transformerSize = String(merged.transformerSize || '');
