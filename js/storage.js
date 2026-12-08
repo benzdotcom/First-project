@@ -125,6 +125,13 @@
       ptwMode: 'non-shutdown', // 'shutdown' | 'non-shutdown'
       ptwRef: '',
 
+      staffEngineer: 0,
+      staffTechnician: 0,
+      staffAssistantTech: 0,
+      contractorWorkers: 0,
+      contractorName: '',
+      contractorRemarks: '',
+
       polesInstalled: 0,
       poleSize: 'N/A',
 
@@ -179,6 +186,12 @@
     var merged = Object.assign(base, raw || {});
     merged.id = merged.id || generateId('day');
     merged.unitDepartment = String(merged.unitDepartment || '');
+    merged.staffEngineer = Math.max(0, Number(merged.staffEngineer) || 0);
+    merged.staffTechnician = Math.max(0, Number(merged.staffTechnician) || 0);
+    merged.staffAssistantTech = Math.max(0, Number(merged.staffAssistantTech) || 0);
+    merged.contractorWorkers = Math.max(0, Number(merged.contractorWorkers) || 0);
+    merged.contractorName = String(merged.contractorName || '');
+    merged.contractorRemarks = String(merged.contractorRemarks || '');
     merged.polesInstalled = Math.max(0, Number(merged.polesInstalled) || 0);
     merged.abcStrung = Math.max(0, Number(merged.abcStrung) || 0);
     merged.aacDismantled = Math.max(0, Number(merged.aacDismantled) || 0);

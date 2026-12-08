@@ -88,6 +88,17 @@
     return null;
   }
 
+  function formatManpowerBadge(entry) {
+    var mp = ESDRG.format.getManpowerSummary(entry);
+    return 'Staff: ' + mp.staffTotal + ' • Contractor: ' + mp.contractorWorkers + ' • Total: ' + mp.totalPersonnel;
+  }
+
+  function updateManpowerSummary(card, entry) {
+    if (!card || !entry) return;
+    var badge = card.querySelector('[data-manpower-summary="' + entry.id + '"]');
+    if (badge) badge.textContent = formatManpowerBadge(entry);
+  }
+
   /* ========================================================================
      Totals & Day Tabs Rendering
      ======================================================================== */
@@ -255,7 +266,7 @@
           '<div class="entry-card-title-group">' +
             '<span class="entry-day-badge">DAY ' + (idx + 1) + '</span>' +
             '<div>' +
-              '<h2 class="entry-card-heading">Daily Construction Progress Entry</h2>' +
+              '<h2 class="entry-card-heading">Basic Info</h2>' +
               '<span class="entry-card-meta" data-header-meta="' + eid + '">' + escapeHtml(dateDisplay) + (entry.projectFeeder ? ' • ' + escapeHtml(entry.projectFeeder) : '') + '</span>' +
             '</div>' +
           '</div>' +
@@ -266,10 +277,10 @@
         '</div>' +
 
         '<div class="entry-card-body">' +
-          /* SECTION 1: BASIC SITE INFO */
+          /* SECTION 1: BASIC INFO */
           '<section class="form-section">' +
             '<div class="section-header">' +
-              '<h3 class="section-title"><span class="section-num">1</span> Basic Site Info</h3>' +
+              '<h3 class="section-title"><span class="section-num">1</span> Basic Info</h3>' +
               '<span class="section-hint">Section 1 of Site Daily Report</span>' +
             '</div>' +
             '<div class="form-grid form-grid-2">' +
@@ -301,10 +312,93 @@
             '</div>' +
           '</section>' +
 
-          /* SECTION 2: DAILY WORK QUANTITIES */
+          /* SECTION 2: SITE STAFF & LABOUR RECORD */
           '<section class="form-section">' +
             '<div class="section-header">' +
-              '<h3 class="section-title"><span class="section-num">2</span> Daily Work Quantities</h3>' +
+              '<h3 class="section-title"><span class="section-num">2</span> Site Staff &amp; Labour Record</h3>' +
+              '<span class="manpower-summary-pill" data-manpower-summary="' + eid + '">' + escapeHtml(formatManpowerBadge(entry)) + '</span>' +
+            '</div>' +
+            '<div class="manpower-groups">' +
+              /* Subsection A: Site Staff */
+              '<div class="manpower-group">' +
+                '<div class="manpower-group-header">' +
+                  '<span class="manpower-group-title">Site Staff</span>' +
+                  '<span class="section-hint">Headcount on site</span>' +
+                '</div>' +
+                '<div class="manpower-grid-3">' +
+                  '<div class="qty-card">' +
+                    '<div class="qty-card-top">' +
+                      '<span class="qty-name">Engineer</span>' +
+                      '<span class="qty-unit-tag">nos.</span>' +
+                    '</div>' +
+                    '<div class="stepper-row">' +
+                      '<button type="button" class="stepper-btn" data-step-field="staffEngineer" data-step-delta="-1" aria-label="Decrease Engineer count">&minus;</button>' +
+                      '<input type="number" min="0" step="1" inputmode="numeric" class="stepper-input" data-num-field="staffEngineer" value="' + entry.staffEngineer + '" aria-label="Engineer count" />' +
+                      '<button type="button" class="stepper-btn stepper-btn-plus" data-step-field="staffEngineer" data-step-delta="1" aria-label="Increase Engineer count">+</button>' +
+                    '</div>' +
+                  '</div>' +
+
+                  '<div class="qty-card">' +
+                    '<div class="qty-card-top">' +
+                      '<span class="qty-name">Technician</span>' +
+                      '<span class="qty-unit-tag">nos.</span>' +
+                    '</div>' +
+                    '<div class="stepper-row">' +
+                      '<button type="button" class="stepper-btn" data-step-field="staffTechnician" data-step-delta="-1" aria-label="Decrease Technician count">&minus;</button>' +
+                      '<input type="number" min="0" step="1" inputmode="numeric" class="stepper-input" data-num-field="staffTechnician" value="' + entry.staffTechnician + '" aria-label="Technician count" />' +
+                      '<button type="button" class="stepper-btn stepper-btn-plus" data-step-field="staffTechnician" data-step-delta="1" aria-label="Increase Technician count">+</button>' +
+                    '</div>' +
+                  '</div>' +
+
+                  '<div class="qty-card">' +
+                    '<div class="qty-card-top">' +
+                      '<span class="qty-name">Assistant Tech</span>' +
+                      '<span class="qty-unit-tag">nos.</span>' +
+                    '</div>' +
+                    '<div class="stepper-row">' +
+                      '<button type="button" class="stepper-btn" data-step-field="staffAssistantTech" data-step-delta="-1" aria-label="Decrease Assistant Tech count">&minus;</button>' +
+                      '<input type="number" min="0" step="1" inputmode="numeric" class="stepper-input" data-num-field="staffAssistantTech" value="' + entry.staffAssistantTech + '" aria-label="Assistant Tech count" />' +
+                      '<button type="button" class="stepper-btn stepper-btn-plus" data-step-field="staffAssistantTech" data-step-delta="1" aria-label="Increase Assistant Tech count">+</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              /* Subsection B: Contractor Workers */
+              '<div class="manpower-group">' +
+                '<div class="manpower-group-header">' +
+                  '<span class="manpower-group-title">Contractor Workers</span>' +
+                  '<span class="section-hint">External / contractor labour</span>' +
+                '</div>' +
+                '<div class="qty-card">' +
+                  '<div class="qty-card-top">' +
+                    '<span class="qty-name">Contractor Workers</span>' +
+                    '<span class="qty-unit-tag">nos.</span>' +
+                  '</div>' +
+                  '<div class="stepper-row">' +
+                    '<button type="button" class="stepper-btn" data-step-field="contractorWorkers" data-step-delta="-1" aria-label="Decrease Contractor Workers count">&minus;</button>' +
+                    '<input type="number" min="0" step="1" inputmode="numeric" class="stepper-input" data-num-field="contractorWorkers" value="' + entry.contractorWorkers + '" aria-label="Contractor Workers count" />' +
+                    '<button type="button" class="stepper-btn stepper-btn-plus" data-step-field="contractorWorkers" data-step-delta="1" aria-label="Increase Contractor Workers count">+</button>' +
+                  '</div>' +
+                  '<div class="qty-subfields">' +
+                    '<div class="qty-subfield">' +
+                      '<label for="contractorName_' + eid + '">Contractor Name (Optional)</label>' +
+                      '<input type="text" id="contractorName_' + eid + '" data-field="contractorName" value="' + escapeHtml(entry.contractorName || '') + '" placeholder="e.g., Contractor Company Name" />' +
+                    '</div>' +
+                    '<div class="qty-subfield">' +
+                      '<label for="contractorRemarks_' + eid + '">Role / Trade Remarks (Optional)</label>' +
+                      '<input type="text" id="contractorRemarks_' + eid + '" data-field="contractorRemarks" value="' + escapeHtml(entry.contractorRemarks || '') + '" placeholder="e.g., 1 Supervisor, 3 Wiremen, 2 General Workers" />' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+
+          /* SECTION 3: WORKS DONE */
+          '<section class="form-section">' +
+            '<div class="section-header">' +
+              '<h3 class="section-title"><span class="section-num">3</span> Works Done</h3>' +
               '<span class="section-hint">Structured table in report</span>' +
             '</div>' +
             '<div class="qty-grid">' +
@@ -468,10 +562,10 @@
             '</div>' +
           '</section>' +
 
-          /* SECTION 3: NARRATIVE & TESTING DETAILS */
+          /* SECTION 4: DESCRIPTION & TESTING DETAILS */
           '<section class="form-section">' +
             '<div class="section-header">' +
-              '<h3 class="section-title"><span class="section-num">3</span> Narrative &amp; Testing Details</h3>' +
+              '<h3 class="section-title"><span class="section-num">4</span> Description &amp; Testing Details</h3>' +
               '<span class="section-hint">Quick-tap presets</span>' +
             '</div>' +
             '<div class="form-grid">' +
@@ -499,10 +593,10 @@
             '</div>' +
           '</section>' +
 
-          /* SECTION 4: SITE PHOTO ATTACHMENTS */
+          /* SECTION 5: SITE PHOTO ATTACHMENTS */
           '<section class="form-section">' +
             '<div class="section-header">' +
-              '<h3 class="section-title"><span class="section-num">4</span> Site Photo Attachments (Optional)</h3>' +
+              '<h3 class="section-title"><span class="section-num">5</span> Site Photo Attachments (Optional)</h3>' +
               '<span class="section-hint">Auto-compressed for PDF Appendix</span>' +
             '</div>' +
             '<div data-photo-area="' + eid + '">' +
@@ -510,10 +604,10 @@
             '</div>' +
           '</section>' +
 
-          /* SECTION 5: SIGN-OFF & DIGITAL SIGNATURE */
+          /* SECTION 6: SIGNATURE */
           '<section class="form-section">' +
             '<div class="section-header">' +
-              '<h3 class="section-title"><span class="section-num">5</span> Sign-Off &amp; Digital Signature</h3>' +
+              '<h3 class="section-title"><span class="section-num">6</span> Signature</h3>' +
               '<button type="button" class="btn btn-secondary btn-xs" data-save-as-profile="' + eid + '">Save Names as Default</button>' +
             '</div>' +
             '<div class="signoff-grid">' +
@@ -640,6 +734,18 @@
       var activitiesText = (entry.activities && entry.activities.length > 0)
         ? entry.activities.join(', ')
         : '-';
+      var manpowerRows = fmt.getManpowerRows(entry);
+      var manpowerRowsHtml = manpowerRows.map(function (mr) {
+        return (
+          '<tr' + (mr.isTotal ? ' class="sdr-total-row"' : '') + '>' +
+            '<td><strong>' + escapeHtml(mr.item) + '</strong></td>' +
+            '<td class="num-col sdr-qty-val">' + escapeHtml(mr.qtyText) + '</td>' +
+            '<td class="num-col">' + escapeHtml(mr.unit) + '</td>' +
+            '<td>' + escapeHtml(mr.spec) + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
       var qtyRows = fmt.getQuantityRows(entry);
 
       var qtyRowsHtml = qtyRows.map(function (qr) {
@@ -670,7 +776,7 @@
       if (entry.photos && entry.photos.length > 0) {
         photosHtml =
           '<div class="sdr-section">' +
-            '<div class="sdr-section-bar">6. Site Photo Appendix</div>' +
+            '<div class="sdr-section-bar">7. Site Photo Appendix</div>' +
             '<div class="sdr-photo-grid">' +
               entry.photos.map(function (p, pi) {
                 return (
@@ -715,9 +821,9 @@
             '<span class="sdr-brand-divider-green"></span>' +
           '</div>' +
 
-          /* Section 1: Basic Site Information */
+          /* Section 1: Basic Info */
           '<div class="sdr-section">' +
-            '<div class="sdr-section-bar">1. Basic Site Information</div>' +
+            '<div class="sdr-section-bar">1. Basic Info</div>' +
             '<table class="sdr-table">' +
               '<tbody>' +
                 '<tr>' +
@@ -740,9 +846,25 @@
             '</table>' +
           '</div>' +
 
-          /* Section 2: Daily Work Quantities */
+          /* Section 2: Site Staff & Labour Record */
           '<div class="sdr-section">' +
-            '<div class="sdr-section-bar">2. Daily Work Quantities</div>' +
+            '<div class="sdr-section-bar">2. Site Staff &amp; Labour Record</div>' +
+            '<table class="sdr-table sdr-qty-table">' +
+              '<thead>' +
+                '<tr>' +
+                  '<th style="width:34%;">Role / Manpower</th>' +
+                  '<th class="num-col" style="width:14%;">Count</th>' +
+                  '<th class="num-col" style="width:14%;">Unit</th>' +
+                  '<th style="width:38%;">Group / Details</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody>' + manpowerRowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+
+          /* Section 3: Works Done */
+          '<div class="sdr-section">' +
+            '<div class="sdr-section-bar">3. Works Done</div>' +
             '<table class="sdr-table sdr-qty-table">' +
               '<thead>' +
                 '<tr>' +
@@ -756,9 +878,9 @@
             '</table>' +
           '</div>' +
 
-          /* Section 3: Objective, Site Findings & Testing */
+          /* Section 4: Description & Testing Details */
           '<div class="sdr-section">' +
-            '<div class="sdr-section-bar">3. Objective, Site Findings &amp; Electrical Testing</div>' +
+            '<div class="sdr-section-bar">4. Description &amp; Testing Details</div>' +
             '<div class="sdr-box">' +
               '<div class="sdr-sub-block">' +
                 '<div class="sdr-sub-heading">Objective / Goal / Purpose</div>' +
@@ -775,9 +897,9 @@
             '</div>' +
           '</div>' +
 
-          /* Section 4: Weather, Delays & Remarks */
+          /* Section 5: Weather, Delays & Remarks */
           '<div class="sdr-section">' +
-            '<div class="sdr-section-bar">4. Weather, Delays &amp; Site Remarks</div>' +
+            '<div class="sdr-section-bar">5. Weather, Delays &amp; Site Remarks</div>' +
             '<div class="sdr-box">' +
               '<div class="sdr-sub-block">' +
                 '<div class="sdr-sub-heading">Weather / Site Status</div>' +
@@ -790,9 +912,9 @@
             '</div>' +
           '</div>' +
 
-          /* Section 5: Sign-Off & Verification */
+          /* Section 6: Signature */
           '<div class="sdr-section">' +
-            '<div class="sdr-section-bar">5. Sign-Off &amp; Verification</div>' +
+            '<div class="sdr-section-bar">6. Signature</div>' +
             '<table class="sdr-table sdr-sign-table">' +
               '<tbody>' +
                 '<tr>' +
@@ -1104,6 +1226,7 @@
         var numField = target.dataset.numField;
         var val = parseFloat(target.value);
         entry[numField] = isNaN(val) || val < 0 ? 0 : val;
+        updateManpowerSummary(card, entry);
         renderTotals();
         scheduleSave(false);
         return;
@@ -1190,6 +1313,7 @@
         entry[sField] = next;
         var numInput = card.querySelector('[data-num-field="' + sField + '"]');
         if (numInput) numInput.value = next;
+        updateManpowerSummary(card, entry);
         renderTotals();
         scheduleSave(false);
         return;

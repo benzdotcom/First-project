@@ -127,7 +127,7 @@
       ? entry.activities.join(', ')
       : '-';
 
-    y = drawSectionHeader(doc, y, '1. Basic Site Information');
+    y = drawSectionHeader(doc, y, '1. Basic Info');
 
     doc.autoTable({
       startY: y,
@@ -179,9 +179,63 @@
     return doc.lastAutoTable.finalY + 4.5;
   }
 
+  function drawManpower(doc, entry, y) {
+    var rows = ESDRG.format.getManpowerRows(entry);
+    y = drawSectionHeader(doc, y, '2. Site Staff & Labour Record');
+
+    doc.autoTable({
+      startY: y,
+      margin: { left: MARGIN, right: MARGIN, top: MARGIN, bottom: MARGIN + FOOTER_RESERVE },
+      tableWidth: CONTENT_W,
+      theme: 'grid',
+      pageBreak: 'avoid',
+      styles: {
+        font: 'helvetica',
+        fontSize: 8.8,
+        textColor: COLOR_TEXT,
+        lineColor: COLOR_BORDER,
+        lineWidth: 0.25,
+        cellPadding: { top: 2.2, bottom: 2.2, left: 2.8, right: 2.8 },
+        valign: 'middle'
+      },
+      headStyles: {
+        fillColor: COLOR_SOFT_BLUE,
+        textColor: COLOR_BLUE,
+        fontStyle: 'bold',
+        fontSize: 8.5,
+        lineColor: COLOR_BORDER,
+        lineWidth: 0.25
+      },
+      alternateRowStyles: {
+        fillColor: COLOR_STRIPE
+      },
+      columnStyles: {
+        0: { cellWidth: 58, fontStyle: 'bold' },
+        1: { cellWidth: 24, halign: 'center', fontStyle: 'bold', textColor: COLOR_BLUE, fontSize: 9.5 },
+        2: { cellWidth: 26, halign: 'center', textColor: COLOR_MUTED },
+        3: { cellWidth: 72 }
+      },
+      head: [['Role / Manpower', 'Count', 'Unit', 'Group / Details']],
+      body: rows.map(function (r) {
+        if (r.isTotal) {
+          var totStyle = { fillColor: COLOR_SOFT_BLUE, textColor: COLOR_BLUE, fontStyle: 'bold' };
+          return [
+            { content: r.item, styles: totStyle },
+            { content: r.qtyText, styles: totStyle },
+            { content: r.unit, styles: totStyle },
+            { content: r.spec, styles: totStyle }
+          ];
+        }
+        return [r.item, r.qtyText, r.unit, r.spec];
+      })
+    });
+
+    return doc.lastAutoTable.finalY + 4.5;
+  }
+
   function drawWorkQuantities(doc, entry, y) {
     var rows = ESDRG.format.getQuantityRows(entry);
-    y = drawSectionHeader(doc, y, '2. Daily Work Quantities');
+    y = drawSectionHeader(doc, y, '3. Works Done');
 
     doc.autoTable({
       startY: y,
@@ -231,7 +285,7 @@
       ? entry.completedTests.map(function (t) { return '[X] ' + t; }).join('    ')
       : 'None recorded';
 
-    y = drawSectionHeader(doc, y, '3. Objective, Site Findings & Electrical Testing');
+    y = drawSectionHeader(doc, y, '4. Description & Testing Details');
 
     doc.autoTable({
       startY: y,
@@ -278,7 +332,7 @@
       : 'Normal / Not Specified';
     var remarksText = (entry.othersRemarks || '').trim() || '-';
 
-    y = drawSectionHeader(doc, y, '4. Weather, Delays & Site Remarks');
+    y = drawSectionHeader(doc, y, '5. Weather, Delays & Site Remarks');
 
     doc.autoTable({
       startY: y,
@@ -312,7 +366,7 @@
     // Keep section header + entire sign-off box together on one page
     var estimatedH = 6.8 + 44;
     y = ensureSpace(doc, y, estimatedH);
-    y = drawSectionHeader(doc, y, '5. Sign-Off & Verification');
+    y = drawSectionHeader(doc, y, '6. Signature');
 
     var colW = CONTENT_W / 2; // 90mm each
 
@@ -426,12 +480,12 @@
     var numRows = Math.ceil(photos.length / 2);
 
     y = ensureSpace(doc, y, 6.8 + rowH);
-    y = drawSectionHeader(doc, y, '6. Site Photo Appendix');
+    y = drawSectionHeader(doc, y, '7. Site Photo Appendix');
 
     for (var r = 0; r < numRows; r++) {
       if (y + rowH > PAGE_H - MARGIN - FOOTER_RESERVE) {
         doc.addPage();
-        y = drawSectionHeader(doc, MARGIN, '6. Site Photo Appendix (Continued)');
+        y = drawSectionHeader(doc, MARGIN, '7. Site Photo Appendix (Continued)');
       }
 
       for (var c = 0; c < 2; c++) {
@@ -518,6 +572,7 @@
       if (idx > 0) doc.addPage();
       var y = drawLetterhead(doc, entry, idx, entries.length);
       y = drawBasicSiteInfo(doc, entry, y);
+      y = drawManpower(doc, entry, y);
       y = drawWorkQuantities(doc, entry, y);
       y = drawNarrativeAndTesting(doc, entry, y);
       y = drawWeatherAndRemarks(doc, entry, y);

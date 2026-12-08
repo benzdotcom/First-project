@@ -158,9 +158,9 @@
     var r = 6;
 
     // ------------------------------------------------------------------
-    // SECTION 1: BASIC SITE INFORMATION
+    // SECTION 1: BASIC INFO
     // ------------------------------------------------------------------
-    r = addSectionBar(sheet, r, '1. Basic Site Information');
+    r = addSectionBar(sheet, r, '1. Basic Info');
 
     var metaRows = [
       ['Report Date', dateStr, 'Outage / PTW Mode', fmt.formatOutageMode(entry)],
@@ -210,9 +210,61 @@
     sheet.getRow(r - 1).height = 8;
 
     // ------------------------------------------------------------------
-    // SECTION 2: DAILY WORK QUANTITIES
+    // SECTION 2: SITE STAFF & LABOUR RECORD
     // ------------------------------------------------------------------
-    r = addSectionBar(sheet, r, '2. Daily Work Quantities');
+    r = addSectionBar(sheet, r, '2. Site Staff & Labour Record');
+
+    var mHeaders = ['Role / Manpower', 'Count', 'Unit', 'Group / Details'];
+    var mhRow = sheet.getRow(r);
+    mHeaders.forEach(function (h, i) {
+      var c = mhRow.getCell(i + 1);
+      c.value = h;
+      c.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: ARGB_BLUE } };
+      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ARGB_SOFT_BLUE } };
+      c.alignment = { horizontal: (i === 1 || i === 2) ? 'center' : 'left', vertical: 'middle' };
+    });
+    mhRow.height = 22;
+    applyBorders(sheet, r, r, 1, 4);
+    r++;
+
+    var manpowerRows = fmt.getManpowerRows(entry);
+    manpowerRows.forEach(function (mr, mIdx) {
+      var row = sheet.getRow(r);
+      var fill = mr.isTotal
+        ? { type: 'pattern', pattern: 'solid', fgColor: { argb: ARGB_SOFT_BLUE } }
+        : ((mIdx % 2 === 1) ? { type: 'pattern', pattern: 'solid', fgColor: { argb: ARGB_STRIPE } } : null);
+
+      row.getCell(1).value = mr.item;
+      row.getCell(1).font = { name: 'Arial', size: 9.5, bold: true, color: { argb: mr.isTotal ? ARGB_BLUE : ARGB_TEXT } };
+      row.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
+
+      row.getCell(2).value = mr.qty;
+      row.getCell(2).font = { name: 'Arial', size: 10.5, bold: true, color: { argb: ARGB_BLUE } };
+      row.getCell(2).alignment = { horizontal: 'center', vertical: 'middle' };
+
+      row.getCell(3).value = mr.unit;
+      row.getCell(3).font = { name: 'Arial', size: 9.5, bold: Boolean(mr.isTotal), color: { argb: mr.isTotal ? ARGB_BLUE : ARGB_MUTED } };
+      row.getCell(3).alignment = { horizontal: 'center', vertical: 'middle' };
+
+      row.getCell(4).value = mr.spec;
+      row.getCell(4).font = { name: 'Arial', size: 9.5, bold: Boolean(mr.isTotal), color: { argb: mr.isTotal ? ARGB_BLUE : ARGB_TEXT } };
+      row.getCell(4).alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+
+      if (fill) {
+        for (var col = 1; col <= 4; col++) row.getCell(col).fill = fill;
+      }
+      row.height = Math.max(21, estimateWrappedLines(mr.spec, 32) * 14 + 7);
+      applyBorders(sheet, r, r, 1, 4);
+      r++;
+    });
+
+    r++;
+    sheet.getRow(r - 1).height = 8;
+
+    // ------------------------------------------------------------------
+    // SECTION 3: WORKS DONE
+    // ------------------------------------------------------------------
+    r = addSectionBar(sheet, r, '3. Works Done');
 
     var qHeaders = ['Work Scope / Item', 'Quantity', 'Unit', 'Specification / Status'];
     var qhRow = sheet.getRow(r);
@@ -260,9 +312,9 @@
     sheet.getRow(r - 1).height = 8;
 
     // ------------------------------------------------------------------
-    // SECTION 3: OBJECTIVE, SITE FINDINGS & ELECTRICAL TESTING
+    // SECTION 4: DESCRIPTION & TESTING DETAILS
     // ------------------------------------------------------------------
-    r = addSectionBar(sheet, r, '3. Objective, Site Findings & Electrical Testing');
+    r = addSectionBar(sheet, r, '4. Description & Testing Details');
 
     var narrativeRows = [
       { label: 'Objective / Goal / Purpose', text: (entry.objective || '').trim() || '-', minH: 42 },
@@ -307,9 +359,9 @@
     sheet.getRow(r - 1).height = 8;
 
     // ------------------------------------------------------------------
-    // SECTION 4: WEATHER, DELAYS & SITE REMARKS
+    // SECTION 5: WEATHER, DELAYS & SITE REMARKS
     // ------------------------------------------------------------------
-    r = addSectionBar(sheet, r, '4. Weather, Delays & Site Remarks');
+    r = addSectionBar(sheet, r, '5. Weather, Delays & Site Remarks');
 
     var weatherRows = [
       {
@@ -347,9 +399,9 @@
     sheet.getRow(r - 1).height = 8;
 
     // ------------------------------------------------------------------
-    // SECTION 5: SIGN-OFF & VERIFICATION (50% / 50% Split)
+    // SECTION 6: SIGNATURE (50% / 50% Split)
     // ------------------------------------------------------------------
-    r = addSectionBar(sheet, r, '5. Sign-Off & Verification');
+    r = addSectionBar(sheet, r, '6. Signature');
 
     var signRowIdx = r;
     sheet.mergeCells(signRowIdx, 1, signRowIdx, 2);

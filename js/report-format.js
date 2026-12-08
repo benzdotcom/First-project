@@ -69,6 +69,86 @@
     return detail ? (baseLabel + ' (' + detail + ')') : baseLabel;
   }
 
+  function getManpowerSummary(entry) {
+    var eng = Math.max(0, Number(entry.staffEngineer) || 0);
+    var tech = Math.max(0, Number(entry.staffTechnician) || 0);
+    var asst = Math.max(0, Number(entry.staffAssistantTech) || 0);
+    var staffTotal = eng + tech + asst;
+    var contractor = Math.max(0, Number(entry.contractorWorkers) || 0);
+    return {
+      engineer: eng,
+      technician: tech,
+      assistantTech: asst,
+      staffTotal: staffTotal,
+      contractorWorkers: contractor,
+      totalPersonnel: staffTotal + contractor
+    };
+  }
+
+  function formatContractorDetails(entry) {
+    var parts = [];
+    var name = String(entry.contractorName || '').trim();
+    var remarks = String(entry.contractorRemarks || '').trim();
+    if (name) parts.push(name);
+    if (remarks) parts.push(remarks);
+    return parts.length > 0 ? parts.join(' | ') : 'Contractor Workers';
+  }
+
+  function getManpowerRows(entry) {
+    var mp = getManpowerSummary(entry);
+    return [
+      {
+        item: 'Engineer',
+        qty: mp.engineer,
+        qtyText: formatNumber(mp.engineer),
+        unit: 'nos.',
+        spec: 'Site Staff'
+      },
+      {
+        item: 'Technician',
+        qty: mp.technician,
+        qtyText: formatNumber(mp.technician),
+        unit: 'nos.',
+        spec: 'Site Staff'
+      },
+      {
+        item: 'Assistant Tech',
+        qty: mp.assistantTech,
+        qtyText: formatNumber(mp.assistantTech),
+        unit: 'nos.',
+        spec: 'Site Staff'
+      },
+      {
+        item: 'Contractor Workers',
+        qty: mp.contractorWorkers,
+        qtyText: formatNumber(mp.contractorWorkers),
+        unit: 'nos.',
+        spec: formatContractorDetails(entry)
+      },
+      {
+        item: 'Total On-Site Personnel',
+        qty: mp.totalPersonnel,
+        qtyText: formatNumber(mp.totalPersonnel),
+        unit: 'nos.',
+        spec: 'Site Staff: ' + formatNumber(mp.staffTotal) + ' | Contractor: ' + formatNumber(mp.contractorWorkers),
+        isTotal: true
+      }
+    ];
+  }
+
+  function formatManpowerLine(entry) {
+    var mp = getManpowerSummary(entry);
+    var hasExtra = Boolean((entry.contractorName || '').trim() || (entry.contractorRemarks || '').trim());
+    var cExtra = hasExtra ? ' (' + formatContractorDetails(entry) + ')' : '';
+    return (
+      'SITE STAFF & LABOUR: Engineer: ' + formatNumber(mp.engineer) +
+      ' | Technician: ' + formatNumber(mp.technician) +
+      ' | Assistant Tech: ' + formatNumber(mp.assistantTech) +
+      ' | Contractor Workers: ' + formatNumber(mp.contractorWorkers) + cExtra +
+      ' | Total: ' + formatNumber(mp.totalPersonnel)
+    );
+  }
+
   function getQuantityRows(entry) {
     return [
       {
@@ -147,7 +227,7 @@
     var earthingSpec = (entry.earthingRodSpec || '').trim();
 
     return (
-      'DAILY OUTPUT: Poles Installed: ' + poles + ' nos (' + poleSize + ')' +
+      'WORKS DONE: Poles Installed: ' + poles + ' nos (' + poleSize + ')' +
       ' | ABC Strung: ' + abcText +
       ' | AAC Dismantled: ' + aacText +
       ' | STJ: ' + stj + ' nos' + (stjDetail ? ' (' + stjDetail + ')' : '') +
@@ -251,6 +331,7 @@
     entries.forEach(function (entry, idx) {
       var dateStr = ESDRG.storage.formatDateDDMMYYYY(entry.date) || '-';
       lines.push('Day ' + (idx + 1) + ' (' + dateStr + ') — ' + (formatTopicLine(entry) || 'Site Progress'));
+      lines.push(formatManpowerLine(entry));
       lines.push(formatDailyOutputLine(entry));
       if (entry.findings && entry.findings.trim()) {
         lines.push('Details: ' + entry.findings.trim());
@@ -286,6 +367,9 @@
     formatOutageMode: formatOutageMode,
     formatPtwReferenceOnly: formatPtwReferenceOnly,
     formatJointDetail: formatJointDetail,
+    getManpowerSummary: getManpowerSummary,
+    getManpowerRows: getManpowerRows,
+    formatManpowerLine: formatManpowerLine,
     getQuantityRows: getQuantityRows,
     formatDailyOutputLine: formatDailyOutputLine,
     formatCompletedTestsLine: formatCompletedTestsLine,
